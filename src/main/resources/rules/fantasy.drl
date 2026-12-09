@@ -1,0 +1,311 @@
+package rules
+
+import java.util.Arrays;
+
+//Question: "Which sub-genre?"
+rule "Ask: mf_subgenre"
+when
+    Answer( question == "genre", values contains "medieval_fantasy" )
+    not Answer( question == "mf_subgenre" )
+then
+    insertLogical( new Question( "mf_subgenre", false, Arrays.asList(
+        "humor",
+        "oriental",
+        "high_fantasy",
+        "high_magic",
+        "low_fantasy" ) ) );
+end
+
+//Question: "W/Classes? Point Buy?"
+rule "Ask: mf_classes_point_buy"
+when
+    Answer( question == "mf_subgenre", values contains "high_fantasy" )
+    not Answer( question == "mf_classes_point_buy" )
+then
+    insertLogical( new Question( "mf_classes_point_buy", false, Arrays.asList(
+        "lifepaths",
+        "no_class_all_point_buy",
+        "spaghetti_rules",
+        "four_charts_per_class",
+        "point_systems",
+        "just_dnd_options" ) ) );
+end
+
+rule "Recommend: burning_wheel"
+when
+    Answer( question == "mf_classes_point_buy", values contains "lifepaths" )
+then
+    insertLogical( new Recommendation( "burning_wheel" ) );
+end
+
+rule "Recommend: palladium_fantasy"
+when
+    Answer( question == "mf_classes_point_buy", values contains "spaghetti_rules" )
+then
+    insertLogical( new Recommendation( "palladium_fantasy" ) );
+end
+
+rule "Recommend: rolemaster"
+when
+    (  Answer( question == "mf_classes_point_buy", values contains "four_charts_per_class" )
+    or Answer( question == "mf_hybridize", values contains "yes" ) )
+then
+    insertLogical( new Recommendation( "rolemaster" ) );
+end
+
+//Question: "Mythology based?"
+rule "Ask: mf_mythology"
+when
+    Answer( question == "mf_classes_point_buy", values contains "point_systems" )
+    not Answer( question == "mf_mythology" )
+then
+    insertLogical( new Question( "mf_mythology", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: exalted"
+when
+    Answer( question == "mf_mythology", values contains "yes" )
+then
+    insertLogical( new Recommendation( "exalted" ) );
+end
+
+rule "Recommend: fantasy_hero"
+when
+    (  Answer( question == "mf_classes_point_buy", values contains "no_class_all_point_buy" )
+    or Answer( question == "mf_mythology", values contains "no" ) )
+then
+    insertLogical( new Recommendation( "fantasy_hero" ) );
+end
+
+//Question: "What do you think of Gygax?"
+rule "Ask: mf_gygax"
+when
+    Answer( question == "mf_classes_point_buy", values contains "just_dnd_options" )
+    not Answer( question == "mf_gygax" )
+then
+    insertLogical( new Question( "mf_gygax", false, Arrays.asList(
+        "father_of_rpgs",
+        "hes_cool",
+        "who" ) ) );
+end
+
+//Question: "Are you fundamentalist about it?"
+rule "Ask: mf_fundamentalist"
+when
+    Answer( question == "mf_gygax", values contains "father_of_rpgs" )
+    not Answer( question == "mf_fundamentalist" )
+then
+    insertLogical( new Question( "mf_fundamentalist", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: dnd_0e"
+when
+    Answer( question == "mf_fundamentalist", values contains "yes" )
+then
+    insertLogical( new Recommendation( "dnd_0e" ) );
+end
+
+//Question: "Do you like races as classes?"
+rule "Ask: mf_races_as_classes"
+when
+    Answer( question == "mf_fundamentalist", values contains "no" )
+    not Answer( question == "mf_races_as_classes" )
+then
+    insertLogical( new Question( "mf_races_as_classes", false, Arrays.asList(
+        "yes", "why_cant_dwarf_be_cleric", "only_two_classes",
+        "archetypes_instead", "no_but_want_skills" ) ) );
+end
+
+rule "Recommend: becmi"
+when
+    Answer( question == "mf_races_as_classes", values contains "yes" )
+then
+    insertLogical( new Recommendation( "becmi" ) );
+end
+
+rule "Recommend: dnd_1e"
+when
+    Answer( question == "mf_races_as_classes", values contains "why_cant_dwarf_be_cleric" )
+then
+    insertLogical( new Recommendation( "dnd_1e" ) );
+end
+
+rule "Recommend: talislanta"
+when
+    Answer( question == "mf_races_as_classes", values contains "archetypes_instead" )
+then
+    insertLogical( new Recommendation( "talislanta" ) );
+end
+
+//Question: "Want skills with that?"
+rule "Ask: mf_tt_skills"
+when
+    Answer( question == "mf_races_as_classes", values contains "only_two_classes" )
+    not Answer( question == "mf_tt_skills" )
+then
+    insertLogical( new Question( "mf_tt_skills", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Infer: mf_tt_skills from liked_mechanics"
+when
+    Answer( question == "mf_races_as_classes", values contains "only_two_classes" )
+    Answer( question == "liked_mechanics", values contains "skills" )
+then
+    insertLogical( new Answer( "mf_tt_skills", Arrays.asList( "yes" ) ) );
+end
+
+rule "Recommend: tunnels_and_trolls_7e"
+when
+    Answer( question == "mf_tt_skills", values contains "yes" )
+then
+    insertLogical( new Recommendation( "tunnels_and_trolls_7e" ) );
+end
+
+rule "Recommend: tunnels_and_trolls_early"
+when
+    Answer( question == "mf_tt_skills", values contains "no" )
+then
+    insertLogical( new Recommendation( "tunnels_and_trolls_early" ) );
+end
+
+//Question: "Designed by Gygax himself?"
+rule "Ask: mf_gygax_designed"
+when
+    Answer( question == "mf_races_as_classes", values contains "no_but_want_skills" )
+    not Answer( question == "mf_gygax_designed" )
+then
+    insertLogical( new Question( "mf_gygax_designed", false, Arrays.asList(
+        "yes", "yes_and_drop_classes", "no" ) ) );
+end
+
+rule "Recommend: dangerous_journeys"
+when
+    Answer( question == "mf_gygax_designed", values contains "yes" )
+then
+    insertLogical( new Recommendation( "dangerous_journeys" ) );
+end
+
+rule "Recommend: legendary_adventure"
+when
+    Answer( question == "mf_gygax_designed", values contains "yes_and_drop_classes" )
+then
+    insertLogical( new Recommendation( "legendary_adventure" ) );
+end
+
+rule "Recommend: hackmaster_basic"
+when
+    Answer( question == "mf_gygax_designed", values contains "no" )
+then
+    insertLogical( new Recommendation( "hackmaster_basic" ) );
+end
+
+//Question: "Do you like odd mechanics?"
+rule "Ask: mf_odd_mechanics"
+when
+    Answer( question == "mf_gygax", values contains "hes_cool" )
+    not Answer( question == "mf_odd_mechanics" )
+then
+    insertLogical( new Question( "mf_odd_mechanics", false, Arrays.asList(
+        "more_subsystems", "no" ) ) );
+end
+
+rule "Recommend: dnd_2e"
+when
+    Answer( question == "mf_odd_mechanics", values contains "more_subsystems" )
+then
+    insertLogical( new Recommendation( "dnd_2e" ) );
+end
+
+//Question: "Want splatbooks galore?"
+rule "Ask: mf_splatbooks"
+when
+    Answer( question == "mf_odd_mechanics", values contains "no" )
+    not Answer( question == "mf_splatbooks" )
+then
+    insertLogical( new Question( "mf_splatbooks", false, Arrays.asList(
+        "yes", "not_really", "make_it_simple" ) ) );
+end
+
+rule "Infer: mf_splatbooks from liked_mechanics"
+when
+    Answer( question == "mf_odd_mechanics", values contains "no" )
+    Answer( question == "liked_mechanics", values contains "simple" )
+then
+    insertLogical( new Answer( "mf_splatbooks", Arrays.asList( "make_it_simple" ) ) );
+end
+
+rule "Recommend: castles_and_crusades"
+when
+    Answer( question == "mf_splatbooks", values contains "not_really" )
+then
+    insertLogical( new Recommendation( "castles_and_crusades" ) );
+end
+
+//Question: "Want post 2007 updates?"
+rule "Ask: mf_post_2007"
+when
+    Answer( question == "mf_splatbooks", values contains "yes" )
+    not Answer( question == "mf_post_2007" )
+then
+    insertLogical( new Question( "mf_post_2007", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: pathfinder"
+when
+    Answer( question == "mf_post_2007", values contains "yes" )
+then
+    insertLogical( new Recommendation( "pathfinder" ) );
+end
+
+rule "Recommend: dnd_3e"
+when
+    Answer( question == "mf_post_2007", values contains "no" )
+then
+    insertLogical( new Recommendation( "dnd_3e" ) );
+end
+
+//Question: "How simple?"
+rule "Ask: mf_how_simple"
+when
+    Answer( question == "mf_splatbooks", values contains "make_it_simple" )
+    not Answer( question == "mf_how_simple" )
+then
+    insertLogical( new Question( "mf_how_simple", false, Arrays.asList( "very", "sorta" ) ) );
+end
+
+rule "Recommend: true20"
+when
+    Answer( question == "mf_how_simple", values contains "very" )
+then
+    insertLogical( new Recommendation( "true20" ) );
+end
+
+rule "Recommend: fantasy_craft"
+when
+    Answer( question == "mf_how_simple", values contains "sorta" )
+then
+    insertLogical( new Recommendation( "fantasy_craft" ) );
+end
+
+//Question: "Do you want a game based on a CRPG or MMORPG?"
+rule "Ask: mf_crpg"
+when
+    Answer( question == "mf_gygax", values contains "who" )
+    not Answer( question == "mf_crpg" )
+then
+    insertLogical( new Question( "mf_crpg", false, Arrays.asList( "crpg", "mmorpg" ) ) );
+end
+
+rule "Recommend: dragon_age"
+when
+    Answer( question == "mf_crpg", values contains "crpg" )
+then
+    insertLogical( new Recommendation( "dragon_age" ) );
+end
+
+rule "Recommend: dnd_4e"
+when
+    Answer( question == "mf_crpg", values contains "mmorpg" )
+then
+    insertLogical( new Recommendation( "dnd_4e" ) );
+end
