@@ -1,0 +1,19 @@
+package rules
+
+import java.util.List;
+
+declare Question
+    id        : String  @key
+    multiple  : boolean @key
+    options   : List    @key
+    exclusive : List
+end
+
+declare Answer
+    question  : String
+    values   : List
+end
+
+declare Recommendation
+    system : String
+end
