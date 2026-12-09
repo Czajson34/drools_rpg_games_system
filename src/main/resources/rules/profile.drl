@@ -1,0 +1,50 @@
+package rules
+
+import java.util.Arrays;
+import java.util.ArrayList;
+
+rule "Ask: liked_genres"
+when
+    not Answer( question == "liked_genres" )
+then
+    insertLogical( new Question( "liked_genres", true, Arrays.asList(
+        "medieval_fantasy",
+        "supers",
+        "far_future",
+        "near_present",
+        "alternate_history",
+        "genre_doesnt_matter" ) ) );
+end
+
+rule "Ask: liked_mechanics"
+when
+    exists Answer( question == "liked_genres" )
+    not Answer( question == "liked_mechanics" )
+then
+    insertLogical( new Question( "liked_mechanics", true, Arrays.asList(
+        "d20",
+        "dice_pool",
+        "point_buy",
+        "classes",
+        "skills",
+        "simple",
+        "no_preference" ),
+        Arrays.asList( "no_preference" ) ) );
+end
+
+rule "Ask: genre"
+when
+    exists Answer( question == "liked_mechanics" )
+    Answer( question == "liked_genres", values.size() >= 2, $genres : values )
+    not Answer( question == "genre" )
+then
+    insertLogical( new Question( "genre", false, new ArrayList( $genres ) ) );
+end
+
+rule "Derive: genre from single liked genre"
+when
+    exists Answer( question == "liked_mechanics" )
+    Answer( question == "liked_genres", values.size() == 1, $genres : values )
+then
+    insertLogical( new Answer( "genre", new ArrayList( $genres ) ) );
+end
