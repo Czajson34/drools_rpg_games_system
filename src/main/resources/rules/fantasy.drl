@@ -309,3 +309,214 @@ when
 then
     insertLogical( new Recommendation( "dnd_4e" ) );
 end
+
+rule "Recommend: hackmaster"
+when
+    Answer( question == "mf_subgenre", values contains "humor" )
+then
+    insertLogical( new Recommendation( "hackmaster" ) );
+end
+
+//Question: "With meta-plots and a CCG element?"
+rule "Ask: mf_metaplots"
+when
+    Answer( question == "mf_subgenre", values contains "oriental" )
+    not Answer( question == "mf_metaplots" )
+then
+    insertLogical( new Question( "mf_metaplots", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: legend_of_the_five_rings"
+when
+    Answer( question == "mf_metaplots", values contains "yes" )
+then
+    insertLogical( new Recommendation( "legend_of_the_five_rings" ) );
+end
+
+rule "Recommend: oriental_adventures"
+when
+    Answer( question == "mf_metaplots", values contains "no" )
+then
+    insertLogical( new Recommendation( "oriental_adventures" ) );
+end
+
+//Question: "Semi-historical or post-apocalyptic setting?"
+rule "Ask: mf_setting"
+when
+    Answer( question == "mf_subgenre", values contains "high_magic" )
+    not Answer( question == "mf_setting" )
+then
+    insertLogical( new Question( "mf_setting", false, Arrays.asList( "semi_historical", "post_apoc", "neither" ) ) );
+end
+
+rule "Recommend: earthdawn"
+when
+    Answer( question == "mf_setting", values contains "post_apoc" )
+then
+    insertLogical( new Recommendation( "earthdawn" ) );
+end
+
+//Question: "Based on the Middle Ages or Renaissance?"
+rule "Ask: mf_era"
+when
+    Answer( question == "mf_setting", values contains "semi_historical" )
+    not Answer( question == "mf_era" )
+then
+    insertLogical( new Question( "mf_era", false, Arrays.asList( "middle_ages", "renaissance" ) ) );
+end
+
+rule "Recommend: ars_magica"
+when
+    Answer( question == "mf_era", values contains "middle_ages" )
+then
+    insertLogical( new Recommendation( "ars_magica" ) );
+end
+
+rule "Recommend: seventh_sea"
+when
+    Answer( question == "mf_era", values contains "renaissance" )
+then
+    insertLogical( new Recommendation( "seventh_sea" ) );
+end
+
+//Question: "Hybridize it moreso with D&D?"
+rule "Ask: mf_hybridize"
+when
+    Answer( question == "mf_setting", values contains "neither" )
+    not Answer( question == "mf_hybridize" )
+then
+    insertLogical( new Question( "mf_hybridize", false, Arrays.asList( "no", "yes" ) ) );
+end
+
+rule "Infer: mf_hybridize yes from liked_mechanics"
+when
+    Answer( question == "mf_setting", values contains "neither" )
+    Answer( question == "liked_mechanics", values contains "classes" )
+then
+    insertLogical( new Answer( "mf_hybridize", Arrays.asList( "yes" ) ) );
+end
+
+rule "Infer: mf_hybridize no from liked_mechanics"
+when
+    Answer( question == "mf_setting", values contains "neither" )
+    Answer( question == "liked_mechanics", values contains "point_buy" )
+    not Answer( question == "liked_mechanics", values contains "classes" )
+then
+    insertLogical( new Answer( "mf_hybridize", Arrays.asList( "no" ) ) );
+end
+
+rule "Recommend: runequest"
+when
+    Answer( question == "mf_hybridize", values contains "no" )
+then
+    insertLogical( new Recommendation( "runequest" ) );
+end
+
+//Question: "What do you think of career path advancement?"
+rule "Ask: mf_career_path"
+when
+    Answer( question == "mf_subgenre", values contains "low_fantasy" )
+    not Answer( question == "mf_career_path" )
+then
+    insertLogical( new Question( "mf_career_path", false, Arrays.asList( "good_idea", "not_really" ) ) );
+end
+
+//Question: "Dice pools?"
+rule "Ask: mf_dice_pools"
+when
+    Answer( question == "mf_career_path", values contains "good_idea" )
+    not Answer( question == "mf_dice_pools" )
+then
+    insertLogical( new Question( "mf_dice_pools", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Infer: mf_dice_pools from liked_mechanics"
+when
+    Answer( question == "mf_career_path", values contains "good_idea" )
+    Answer( question == "liked_mechanics", values contains "dice_pool" )
+then
+    insertLogical( new Answer( "mf_dice_pools", Arrays.asList( "yes" ) ) );
+end
+
+rule "Recommend: warhammer_frp_2e"
+when
+    Answer( question == "mf_dice_pools", values contains "yes" )
+then
+    insertLogical( new Recommendation( "warhammer_frp_2e" ) );
+end
+
+rule "Recommend: warhammer_frp_3e"
+when
+    Answer( question == "mf_dice_pools", values contains "no" )
+then
+    insertLogical( new Recommendation( "warhammer_frp_3e" ) );
+end
+
+//Question: "Old or new school?"
+rule "Ask: mf_school"
+when
+    Answer( question == "mf_career_path", values contains "not_really" )
+    not Answer( question == "mf_school" )
+then
+    insertLogical( new Question( "mf_school", false, Arrays.asList( "new", "old" ) ) );
+end
+
+rule "Recommend: conan_mongoose"
+when
+    Answer( question == "mf_school", values contains "new" )
+then
+    insertLogical( new Recommendation( "conan_mongoose" ) );
+end
+
+//Question: "Still want a slew of skills?"
+rule "Ask: mf_skills"
+when
+    Answer( question == "mf_school", values contains "old" )
+    not Answer( question == "mf_skills" )
+then
+    insertLogical( new Question( "mf_skills", false, Arrays.asList( "more_than_15_abilities", "use_astrology", "not_really" ) ) );
+end
+
+rule "Recommend: harnmaster"
+when
+    Answer( question == "mf_skills", values contains "more_than_15_abilities" )
+then
+    insertLogical( new Recommendation( "harnmaster" ) );
+end
+
+rule "Recommend: chivalry_and_sorcery"
+when
+    Answer( question == "mf_skills", values contains "use_astrology" )
+then
+    insertLogical( new Recommendation( "chivalry_and_sorcery" ) );
+end
+
+//Question: "Medieval dynasty or heraldry rules?"
+rule "Ask: mf_dynasty"
+when
+    Answer( question == "mf_skills", values contains "not_really" )
+    not Answer( question == "mf_dynasty" )
+then
+    insertLogical( new Question( "mf_dynasty", false, Arrays.asList( "dynasties", "heraldry", "neither" ) ) );
+end
+
+rule "Recommend: pendragon"
+when
+    Answer( question == "mf_dynasty", values contains "dynasties" )
+then
+    insertLogical( new Recommendation( "pendragon" ) );
+end
+
+rule "Recommend: song_of_ice_and_fire"
+when
+    Answer( question == "mf_dynasty", values contains "heraldry" )
+then
+    insertLogical( new Recommendation( "song_of_ice_and_fire" ) );
+end
+
+rule "Recommend: conan_tsr"
+when
+    Answer( question == "mf_dynasty", values contains "neither" )
+then
+    insertLogical( new Recommendation( "conan_tsr" ) );
+end
