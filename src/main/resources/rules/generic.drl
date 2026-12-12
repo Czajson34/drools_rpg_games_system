@@ -1,0 +1,210 @@
+package rules
+
+import java.util.Arrays;
+
+//Question: "Really?"
+rule "Ask: generic_really"
+when
+    Answer( question == "genre", values contains "genre_doesnt_matter" )
+    not Answer( question == "generic_really" )
+then
+    insertLogical( new Question( "generic_really", false, Arrays.asList(
+        "yes",
+        "no_not_really" ) ) );
+end
+
+rule "Loop: generic_really no_not_really, single liked genre"
+when
+    $really : Answer( question == "generic_really", values contains "no_not_really" )
+    $genres : Answer( question == "liked_genres", values.size() == 1 )
+then
+    delete( $really );
+    delete( $genres );
+end
+
+rule "Loop: generic_really no_not_really, several liked genres"
+when
+    $really : Answer( question == "generic_really", values contains "no_not_really" )
+    $genres : Answer( question == "liked_genres", values.size() >= 2 )
+    $genre  : Answer( question == "genre" )
+then
+    delete( $really );
+    delete( $genre );
+    delete( $genres );
+end
+
+//Question: "What is du/dx = cu+xy?"
+rule "Ask: generic_dudx"
+when
+    Answer( question == "generic_really", values contains "yes" )
+    not Answer( question == "generic_dudx" )
+then
+    insertLogical( new Question( "generic_dudx", false, Arrays.asList(
+        "differential_equation",
+        "should_be_plus_x",
+        "huh" ) ) );
+end
+
+rule "Recommend: hero"
+when
+    Answer( question == "generic_dudx", values contains "differential_equation" )
+then
+    insertLogical( new Recommendation( "hero" ) );
+end
+
+rule "Recommend: gurps"
+when
+    (  Answer( question == "generic_dudx", values contains "should_be_plus_x" )
+    or Answer( question == "generic_licensed_scifi", values contains "yes_and_phd" ) )
+then
+    insertLogical( new Recommendation( "gurps" ) );
+end
+
+//Question: "Want a game with an open license?"
+rule "Ask: generic_open_license"
+when
+    Answer( question == "generic_dudx", values contains "huh" )
+    not Answer( question == "generic_open_license" )
+then
+    insertLogical( new Question( "generic_open_license", false, Arrays.asList(
+        "yes",
+        "no",
+        "doesnt_matter" ) ) );
+end
+
+//Question: "Really?"
+rule "Ask: generic_really_license"
+when
+    Answer( question == "generic_open_license", values contains "doesnt_matter" )
+    not Answer( question == "generic_really_license" )
+then
+    insertLogical( new Question( "generic_really_license", false, Arrays.asList(
+        "fascist_could_make_it",
+        "sorta" ) ) );
+end
+
+rule "Recommend: rifts"
+when
+    ( Answer( question == "generic_really_license", values contains "fascist_could_make_it" )
+      or Answer( question == "np_genre_mix", values contains "a_little_of_everything" ) )
+then
+    insertLogical( new Recommendation( "rifts" ) );
+end
+
+rule "Recommend: torg"
+when
+    Answer( question == "generic_really_license", values contains "sorta" )
+then
+    insertLogical( new Recommendation( "torg" ) );
+end
+
+//Question: "Maybe you want sci-fi licensed games?"
+rule "Ask: generic_licensed_scifi"
+when
+    Answer( question == "generic_open_license", values contains "no" )
+    not Answer( question == "generic_licensed_scifi" )
+then
+    insertLogical( new Question( "generic_licensed_scifi", false, Arrays.asList(
+        "yes",
+        "no",
+        "yes_and_phd" ) ) );
+end
+
+rule "Recommend: cortex"
+when
+    Answer( question == "generic_licensed_scifi", values contains "yes" )
+then
+    insertLogical( new Recommendation( "cortex" ) );
+end
+
+//Question: "Open-ended rolls/Acing?"
+rule "Ask: generic_open_ended_rolls"
+when
+    Answer( question == "generic_licensed_scifi", values contains "no" )
+    not Answer( question == "generic_open_ended_rolls" )
+then
+    insertLogical( new Question( "generic_open_ended_rolls", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: savage_worlds"
+when
+    Answer( question == "generic_open_ended_rolls", values contains "yes" )
+then
+    insertLogical( new Recommendation( "savage_worlds" ) );
+end
+
+rule "Recommend: basic_roleplaying"
+when
+    Answer( question == "generic_open_ended_rolls", values contains "no" )
+then
+    insertLogical( new Recommendation( "basic_roleplaying" ) );
+end
+
+//Question: "Want one that is cinematic or has a bit of humor?"
+rule "Ask: generic_cinematic"
+when
+    Answer( question == "generic_open_license", values contains "yes" )
+    not Answer( question == "generic_cinematic" )
+then
+    insertLogical( new Question( "generic_cinematic", false, Arrays.asList(
+        "cinematic",
+        "humor",
+        "no" ) ) );
+end
+
+rule "Recommend: open_d6"
+when
+    Answer( question == "generic_cinematic", values contains "cinematic" )
+then
+    insertLogical( new Recommendation( "open_d6" ) );
+end
+
+rule "Recommend: risus"
+when
+    Answer( question == "generic_cinematic", values contains "humor" )
+then
+    insertLogical( new Recommendation( "risus" ) );
+end
+
+//Question: "Have a niche genre in mind?"
+rule "Ask: generic_niche"
+when
+    Answer( question == "generic_cinematic", values contains "no" )
+    not Answer( question == "generic_niche" )
+then
+    insertLogical( new Question( "generic_niche", false, Arrays.asList(
+        "yes",
+        "superheroes",
+        "supernatural_or_pulp" ) ) );
+end
+
+rule "Recommend: icons"
+when
+    ( Answer( question == "generic_niche", values contains "superheroes" )
+      or Answer( question == "supers_point_buy", values contains "not_really" ) )
+then
+    insertLogical( new Recommendation( "icons" ) );
+end
+
+//Question: "Like Aspects?"
+rule "Ask: generic_aspects"
+when
+    Answer( question == "generic_niche", values contains "yes" )
+    not Answer( question == "generic_aspects" )
+then
+    insertLogical( new Question( "generic_aspects", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: fate"
+when
+    Answer( question == "generic_aspects", values contains "yes" )
+then
+    insertLogical( new Recommendation( "fate" ) );
+end
+
+rule "Recommend: fudge"
+when
+    Answer( question == "generic_aspects", values contains "no" )
+then
+    insertLogical( new Recommendation( "fudge" ) );
+end
