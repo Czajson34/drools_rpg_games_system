@@ -1,0 +1,163 @@
+package rules
+
+import java.util.Arrays;
+
+//Question: "Based on real comics?"
+rule "Ask: supers_real_comics"
+when
+    Answer( question == "genre", values contains "supers" )
+    not Answer( question == "supers_real_comics" )
+then
+    insertLogical( new Question( "supers_real_comics", false, Arrays.asList(
+        "marvel",
+        "dc",
+        "no_or_other" ) ) );
+end
+
+//Question: "Want a diceless system or one with lots of online fansites?"
+rule "Ask: supers_marvel"
+when
+    Answer( question == "supers_real_comics", values contains "marvel" )
+    not Answer( question == "supers_marvel" )
+then
+    insertLogical( new Question( "supers_marvel", false, Arrays.asList(
+        "cards",
+        "diceless",
+        "online_fansites" ) ) );
+end
+
+rule "Recommend: marvel_saga"
+when
+    Answer( question == "supers_marvel", values contains "cards" )
+then
+    insertLogical( new Recommendation( "marvel_saga" ) );
+end
+
+rule "Recommend: marvel_universe"
+when
+    Answer( question == "supers_marvel", values contains "diceless" )
+then
+    insertLogical( new Recommendation( "marvel_universe" ) );
+end
+
+rule "Recommend: marvel_super_heroes"
+when
+    Answer( question == "supers_marvel", values contains "online_fansites" )
+then
+    insertLogical( new Recommendation( "marvel_super_heroes" ) );
+end
+
+//Question: "Exponential scale, D6 pool or heavily modified D&D attributes?"
+rule "Ask: supers_dc"
+when
+    Answer( question == "supers_real_comics", values contains "dc" )
+    not Answer( question == "supers_dc" )
+then
+    insertLogical( new Question( "supers_dc", false, Arrays.asList(
+        "log",
+        "d6_pool",
+        "modified_d20" ) ) );
+end
+
+rule "Infer: supers_dc d6_pool from liked_mechanics"
+when
+    Answer( question == "supers_real_comics", values contains "dc" )
+    Answer( question == "liked_mechanics", values contains "dice_pool", values not contains "d20" )
+then
+    insertLogical( new Answer( "supers_dc", Arrays.asList( "d6_pool" ) ) );
+end
+
+rule "Infer: supers_dc modified_d20 from liked_mechanics"
+when
+    Answer( question == "supers_real_comics", values contains "dc" )
+    Answer( question == "liked_mechanics", values contains "d20", values not contains "dice_pool" )
+then
+    insertLogical( new Answer( "supers_dc", Arrays.asList( "modified_d20" ) ) );
+end
+
+rule "Recommend: dc_heroes"
+when
+    Answer( question == "supers_dc", values contains "log" )
+then
+    insertLogical( new Recommendation( "dc_heroes" ) );
+end
+
+rule "Recommend: dc_universe"
+when
+    Answer( question == "supers_dc", values contains "d6_pool" )
+then
+    insertLogical( new Recommendation( "dc_universe" ) );
+end
+
+rule "Recommend: dc_adventures"
+when
+    Answer( question == "supers_dc", values contains "modified_d20" )
+then
+    insertLogical( new Recommendation( "dc_adventures" ) );
+end
+
+//Question: "Do you like d20? (skills, feats, etc.)"
+rule "Ask: supers_like_d20"
+when
+    Answer( question == "supers_real_comics", values contains "no_or_other" )
+    not Answer( question == "supers_like_d20" )
+then
+    insertLogical( new Question( "supers_like_d20", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Infer: supers_like_d20 from liked_mechanics"
+when
+    Answer( question == "supers_real_comics", values contains "no_or_other" )
+    Answer( question == "liked_mechanics", values contains "d20" )
+then
+    insertLogical( new Answer( "supers_like_d20", Arrays.asList( "yes" ) ) );
+end
+
+rule "Recommend: mutants_and_masterminds"
+when
+    Answer( question == "supers_like_d20", values contains "yes" )
+then
+    insertLogical( new Recommendation( "mutants_and_masterminds" ) );
+end
+
+//Question: "Do you like point buy character gen?"
+rule "Ask: supers_point_buy"
+when
+    Answer( question == "supers_like_d20", values contains "no" )
+    not Answer( question == "supers_point_buy" )
+then
+    insertLogical( new Question( "supers_point_buy", false, Arrays.asList(
+        "yes",
+        "yes_with_fractions",
+        "not_really",
+        "rules_dont_need_balancing" ) ) );
+end
+
+rule "Infer: supers_point_buy from liked_mechanics"
+when
+    Answer( question == "supers_like_d20", values contains "no" )
+    Answer( question == "liked_mechanics", values contains "point_buy" )
+then
+    insertLogical( new Answer( "supers_point_buy", Arrays.asList( "yes" ) ) );
+end
+
+rule "Recommend: champions"
+when
+    Answer( question == "supers_point_buy", values contains "yes" )
+then
+    insertLogical( new Recommendation( "champions" ) );
+end
+
+rule "Recommend: gurps_supers"
+when
+    Answer( question == "supers_point_buy", values contains "yes_with_fractions" )
+then
+    insertLogical( new Recommendation( "gurps_supers" ) );
+end
+
+rule "Recommend: heroes_unlimited"
+when
+    Answer( question == "supers_point_buy", values contains "rules_dont_need_balancing" )
+then
+    insertLogical( new Recommendation( "heroes_unlimited" ) );
+end
