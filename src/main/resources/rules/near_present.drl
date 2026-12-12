@@ -1,0 +1,154 @@
+package rules
+
+import java.util.Arrays;
+
+//Question: "Like undead?"
+rule "Ask: np_undead"
+when
+    Answer( question == "genre", values contains "near_present" )
+    not Answer( question == "np_undead" )
+then
+    insertLogical( new Question( "np_undead", false, Arrays.asList(
+        "i_can_be_a_vampire",
+        "if_done_well",
+        "not_really" ) ) );
+end
+
+rule "Recommend: world_of_darkness"
+when
+    Answer( question == "np_undead", values contains "i_can_be_a_vampire" )
+then
+    insertLogical( new Recommendation( "world_of_darkness" ) );
+end
+
+rule "Recommend: call_of_cthulhu"
+when
+    Answer( question == "np_undead", values contains "if_done_well" )
+then
+    insertLogical( new Recommendation( "call_of_cthulhu" ) );
+end
+
+//Question: "Humor, spies, gothic, alternate realities, or cyberpunk?"
+rule "Ask: np_theme"
+when
+    Answer( question == "np_undead", values contains "not_really" )
+    not Answer( question == "np_theme" )
+then
+    insertLogical( new Question( "np_theme", false, Arrays.asList(
+        "humor",
+        "spies",
+        "gothic",
+        "alternate_realities",
+        "cyberpunk" ) ) );
+end
+
+rule "Recommend: paranoia"
+when
+    Answer( question == "np_theme", values contains "humor" )
+then
+    insertLogical( new Recommendation( "paranoia" ) );
+end
+
+//Question: "Point pools for action resolution?"
+rule "Ask: np_point_pools"
+when
+    Answer( question == "np_theme", values contains "alternate_realities" )
+    not Answer( question == "np_point_pools" )
+then
+    insertLogical( new Question( "np_point_pools", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: nobilis"
+when
+    Answer( question == "np_point_pools", values contains "yes" )
+then
+    insertLogical( new Recommendation( "nobilis" ) );
+end
+
+rule "Recommend: amber"
+when
+    Answer( question == "np_point_pools", values contains "no" )
+then
+    insertLogical( new Recommendation( "amber" ) );
+end
+
+//Question: "Want some other genres mixed with that?"
+rule "Ask: np_genre_mix"
+when
+    Answer( question == "np_theme", values contains "cyberpunk" )
+    not Answer( question == "np_genre_mix" )
+then
+    insertLogical( new Question( "np_genre_mix", false, Arrays.asList(
+        "straight_up",
+        "some_magic",
+        "a_little_of_everything" ) ) );
+end
+
+rule "Recommend: cyberpunk_2020"
+when
+    Answer( question == "np_genre_mix", values contains "straight_up" )
+then
+    insertLogical( new Recommendation( "cyberpunk_2020" ) );
+end
+
+rule "Recommend: shadowrun"
+when
+    Answer( question == "np_genre_mix", values contains "some_magic" )
+then
+    insertLogical( new Recommendation( "shadowrun" ) );
+end
+
+//Question: "Old or new school?"
+rule "Ask: np_spies_school"
+when
+    Answer( question == "np_theme", values contains "spies" )
+    not Answer( question == "np_spies_school" )
+then
+    insertLogical( new Question( "np_spies_school", false, Arrays.asList( "old", "new" ) ) );
+end
+
+rule "Recommend: top_secret"
+when
+    Answer( question == "np_spies_school", values contains "old" )
+then
+    insertLogical( new Recommendation( "top_secret" ) );
+end
+
+//Question: "D20 based or d20 lite?"
+rule "Ask: np_d20_lite"
+when
+    Answer( question == "np_spies_school", values contains "new" )
+    not Answer( question == "np_d20_lite" )
+then
+    insertLogical( new Question( "np_d20_lite", false, Arrays.asList( "full_d20", "lite" ) ) );
+end
+
+rule "Infer: np_d20_lite full_d20 from liked_mechanics"
+when
+    Answer( question == "np_spies_school", values contains "new" )
+    Answer( question == "liked_mechanics", values contains "d20", values not contains "simple" )
+then
+    insertLogical( new Answer( "np_d20_lite", Arrays.asList( "full_d20" ) ) );
+end
+
+rule "Infer: np_d20_lite lite from liked_mechanics"
+when
+    Answer( question == "np_spies_school", values contains "new" )
+    Answer( question == "liked_mechanics", values contains "d20", values contains "simple" )
+then
+    insertLogical( new Answer( "np_d20_lite", Arrays.asList( "lite" ) ) );
+end
+
+rule "Recommend: d20_modern"
+when
+    Answer( question == "np_d20_lite", values contains "full_d20" )
+then
+    insertLogical( new Recommendation( "d20_modern" ) );
+end
+
+rule "Recommend: spycraft"
+when
+    Answer( question == "np_d20_lite", values contains "lite" )
+then
+    insertLogical( new Recommendation( "spycraft" ) );
+end
