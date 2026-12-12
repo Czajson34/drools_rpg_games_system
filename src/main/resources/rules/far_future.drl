@@ -1,0 +1,189 @@
+package rules
+
+import java.util.Arrays;
+
+//Question: "Based on a movie or TV show?"
+rule "Ask: sf_movie_tv"
+when
+    Answer( question == "genre", values contains "far_future" )
+    not Answer( question == "sf_movie_tv" )
+then
+    insertLogical( new Question( "sf_movie_tv", false, Arrays.asList(
+        "star_wars",
+        "stargate",
+        "other",
+        "no" ) ) );
+end
+
+rule "Recommend: fringeworthy"
+when
+    Answer( question == "sf_movie_tv", values contains "stargate" )
+then
+    insertLogical( new Recommendation( "fringeworthy" ) );
+end
+
+rule "Recommend: web_search"
+when
+    Answer( question == "sf_movie_tv", values contains "other" )
+then
+    insertLogical( new Recommendation( "web_search" ) );
+end
+
+//Question: "Have lots of d6s and don't care about episodes 1-3?"
+rule "Ask: sf_star_wars_d6"
+when
+    Answer( question == "sf_movie_tv", values contains "star_wars" )
+    not Answer( question == "sf_star_wars_d6" )
+then
+    insertLogical( new Question( "sf_star_wars_d6", false, Arrays.asList( "yes", "no" ) ) );
+end
+
+rule "Recommend: star_wars_d6"
+when
+    Answer( question == "sf_star_wars_d6", values contains "yes" )
+then
+    insertLogical( new Recommendation( "star_wars_d6" ) );
+end
+
+rule "Recommend: star_wars_saga"
+when
+    Answer( question == "sf_star_wars_d6", values contains "no" )
+then
+    insertLogical( new Recommendation( "star_wars_saga" ) );
+end
+
+//Question: "Do you want a game with an open license?"
+rule "Ask: sf_open_license"
+when
+    Answer( question == "sf_movie_tv", values contains "no" )
+    not Answer( question == "sf_open_license" )
+then
+    insertLogical( new Question( "sf_open_license", false, Arrays.asList(
+        "yes",
+        "yes_and_no",
+        "no" ) ) );
+end
+
+rule "Recommend: eclipse_phase"
+when
+    Answer( question == "sf_open_license", values contains "yes" )
+then
+    insertLogical( new Recommendation( "eclipse_phase" ) );
+end
+
+rule "Recommend: traveller"
+when
+    Answer( question == "sf_open_license", values contains "yes_and_no" )
+then
+    insertLogical( new Recommendation( "traveller" ) );
+end
+
+//Question: "D&D/TSR derivative or not?"
+rule "Ask: sf_dnd_derivative"
+when
+    Answer( question == "sf_open_license", values contains "no" )
+    not Answer( question == "sf_dnd_derivative" )
+then
+    insertLogical( new Question( "sf_dnd_derivative", false, Arrays.asList( "yes", "not" ) ) );
+end
+
+//Question: "Old school, D&D 2E, 3E or 4E based?"
+rule "Ask: sf_dnd_edition"
+when
+    Answer( question == "sf_dnd_derivative", values contains "yes" )
+    not Answer( question == "sf_dnd_edition" )
+then
+    insertLogical( new Question( "sf_dnd_edition", false, Arrays.asList(
+        "old_school",
+        "dnd_2e",
+        "dnd_3e",
+        "dnd_4e" ) ) );
+end
+
+rule "Recommend: alternity"
+when
+    Answer( question == "sf_dnd_edition", values contains "dnd_2e" )
+then
+    insertLogical( new Recommendation( "alternity" ) );
+end
+
+rule "Recommend: d20_future"
+when
+    Answer( question == "sf_dnd_edition", values contains "dnd_3e" )
+then
+    insertLogical( new Recommendation( "d20_future" ) );
+end
+
+rule "Recommend: gamma_world"
+when
+    Answer( question == "sf_dnd_edition", values contains "dnd_4e" )
+then
+    insertLogical( new Recommendation( "gamma_world" ) );
+end
+
+//Question: "Science fiction or science fantasy?"
+rule "Ask: sf_science_fantasy"
+when
+    Answer( question == "sf_dnd_edition", values contains "old_school" )
+    not Answer( question == "sf_science_fantasy" )
+then
+    insertLogical( new Question( "sf_science_fantasy", false, Arrays.asList(
+        "science_fiction",
+        "science_fantasy" ) ) );
+end
+
+rule "Recommend: star_frontiers"
+when
+    Answer( question == "sf_science_fantasy", values contains "science_fiction" )
+then
+    insertLogical( new Recommendation( "star_frontiers" ) );
+end
+
+rule "Recommend: metamorphosis_alpha"
+when
+    Answer( question == "sf_science_fantasy", values contains "science_fantasy" )
+then
+    insertLogical( new Recommendation( "metamorphosis_alpha" ) );
+end
+
+//Question: "Gothic, space opera or post apocalyptic?"
+rule "Ask: sf_setting"
+when
+    Answer( question == "sf_dnd_derivative", values contains "not" )
+    not Answer( question == "sf_setting" )
+then
+    insertLogical( new Question( "sf_setting", false, Arrays.asList(
+        "gothic",
+        "space_opera",
+        "post_apoc",
+        "semi_generic" ) ) );
+end
+
+rule "Recommend: warhammer_40k"
+when
+    ( Answer( question == "sf_setting", values contains "gothic" )
+      or Answer( question == "np_theme", values contains "gothic" ) )
+then
+    insertLogical( new Recommendation( "warhammer_40k" ) );
+end
+
+rule "Recommend: fading_suns"
+when
+    Answer( question == "sf_setting", values contains "space_opera" )
+then
+    insertLogical( new Recommendation( "fading_suns" ) );
+end
+
+rule "Recommend: gurps_fallout"
+when
+    Answer( question == "sf_setting", values contains "post_apoc" )
+then
+    insertLogical( new Recommendation( "gurps_fallout" ) );
+end
+
+rule "Recommend: gurps_transhuman_space"
+when
+    Answer( question == "sf_setting", values contains "semi_generic" )
+then
+    insertLogical( new Recommendation( "gurps_transhuman_space" ) );
+end
