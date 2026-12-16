@@ -1,0 +1,89 @@
+package rules
+
+import java.util.Arrays;
+
+//Question: "FATE based, d20 based or neither?"
+rule "Ask: alt_system_base"
+when
+    Answer( question == "genre", values contains "alternate_history" )
+    not Answer( question == "alt_system_base" )
+then
+    insertLogical( new Question( "alt_system_base", false, Arrays.asList(
+        "fate",
+        "d20",
+        "neither" ) ) );
+end
+
+rule "Recommend: d20_past"
+when
+    Answer( question == "alt_system_base", values contains "d20" )
+then
+    insertLogical( new Recommendation( "d20_past" ) );
+end
+
+//Question: "Supernatural or pulp?" (parents: alt_system_base = fate, generic_niche = supernatural_or_pulp)
+rule "Ask: alt_supernatural_or_pulp"
+when
+    (  Answer( question == "alt_system_base", values contains "fate" )
+    or Answer( question == "generic_niche", values contains "supernatural_or_pulp" ) )
+    not Answer( question == "alt_supernatural_or_pulp" )
+then
+    insertLogical( new Question( "alt_supernatural_or_pulp", false, Arrays.asList(
+        "supernatural",
+        "pulp" ) ) );
+end
+
+rule "Recommend: dresden_files"
+when
+    Answer( question == "alt_supernatural_or_pulp", values contains "supernatural" )
+then
+    insertLogical( new Recommendation( "dresden_files" ) );
+end
+
+rule "Recommend: spirit_of_the_century"
+when
+    Answer( question == "alt_supernatural_or_pulp", values contains "pulp" )
+then
+    insertLogical( new Recommendation( "spirit_of_the_century" ) );
+end
+
+//Question: "Pick a subgenre"
+rule "Ask: alt_subgenre"
+when
+    Answer( question == "alt_system_base", values contains "neither" )
+    not Answer( question == "alt_subgenre" )
+then
+    insertLogical( new Question( "alt_subgenre", false, Arrays.asList(
+        "japanese_samurai",
+        "action_mixed",
+        "pulp",
+        "mobsters_1930s" ) ) );
+end
+
+rule "Recommend: bushido"
+when
+    Answer( question == "alt_subgenre", values contains "japanese_samurai" )
+then
+    insertLogical( new Recommendation( "bushido" ) );
+end
+
+rule "Recommend: feng_shui"
+when
+    Answer( question == "alt_subgenre", values contains "action_mixed" )
+then
+    insertLogical( new Recommendation( "feng_shui" ) );
+end
+
+rule "Recommend: hollow_earth_expedition"
+when
+    Answer( question == "alt_subgenre", values contains "pulp" )
+then
+    insertLogical( new Recommendation( "hollow_earth_expedition" ) );
+end
+
+rule "Recommend: gangbusters"
+when
+    Answer( question == "alt_subgenre", values contains "mobsters_1930s" )
+then
+    insertLogical( new Recommendation( "gangbusters" ) );
+end
