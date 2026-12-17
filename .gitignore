@@ -6,3 +6,4 @@ bin/
 .vscode/
 __pycache__/
 mise.toml
+.settings/org.eclipse.jdt.apt.core.prefs
