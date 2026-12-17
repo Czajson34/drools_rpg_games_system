@@ -21,7 +21,7 @@ Repozytorium: https://github.com/Czajson34/drools_rpg_games_system
 | Java JDK | **11** (testowane na Temurin 11.0.33) |
 | Drools | **7.46.0.Final** (pobiera Maven) |
 | JavaFX | OpenJFX **17.0.21** (pobiera Maven) |
-| Maven | 3.6+ |
+| Maven | 3.6.3+ |
 | Eclipse IDE | **2021-09 (4.21.0)**, Eclipse IDE for Java Developers |
 
 Nie trzeba ręcznie ściągać żadnych bibliotek, bo wszystko jest w `pom.xml`. Gdyby JavaFX jednak
@@ -60,7 +60,6 @@ W repo są gotowe konfiguracje uruchomienia `Main.launch` i `ConsoleMain.launch`
 `InaccessibleObjectException`). Dzięki nim projekt działa też na JRE 16 wbudowanym w Eclipse 2021-09
 i nie trzeba nic ustawiać. Te same flagi są w `.mvn/jvm.config`, więc `mvn exec:java` działa na JDK 17.
 
-
 Jak w konsoli pojawi się `Unsupported JavaFX configuration: classes were loaded from 'unnamed module'`,
 to jest tylko ostrzeżenie, aplikacja działa normalnie.
 
@@ -71,8 +70,10 @@ Trzy osobne warstwy:
 | Warstwa | Gdzie | Co robi |
 |---|---|---|
 | Baza wiedzy | `src/main/resources/rules/*.drl` | typy faktów (`model.drl`), pytania, wnioskowanie, rekomendacje |
-| Sterowanie | `com.sample.Engine`, `com.sample.Messages` | trzyma `KieSession`, wstawia odpowiedzi, odpala reguły, „Wstecz” |
+| Sterowanie | `com.sample.Engine` | trzyma `KieSession`, wstawia odpowiedzi, odpala reguły, „Wstecz” |
 | GUI | `com.sample.ui` (JavaFX), `com.sample.ConsoleMain` | wyświetla to, co wymyślił Drools |
+
+`com.sample.Messages` tylko wczytuje teksty z plików i18n dla GUI i konsoli.
 
 Zasoby poza kodem:
 
@@ -111,11 +112,12 @@ Szczegóły kontraktu są w [docs/contract.md](docs/contract.md).
 2. **Fakty sterujące.** Nie używamy ich. Kolejność pytań wynika wyłącznie z odpowiedzi, jakie już są
    w pamięci roboczej. Jedyne „fazy” to profil gracza w `profile.drl` (gatunki, potem mechaniki),
    ale to też są zwykłe fakty `Answer` od użytkownika.
-3. **Kontekst w dialogu.** Każda reguła pytania ma w `when` wcześniejsze odpowiedzi plus
-   `not Answer(question == "x")`. Profil skraca dialog: np. zaznaczone `dice_pool` w ulubionych
+3. **Kontekst w dialogu.** Każda reguła pytania, poza pierwszym pytaniem `liked_genres`, ma w `when`
+   wcześniejsze odpowiedzi plus `not Answer(question == "x")`. Profil skraca dialog: np. zaznaczone `dice_pool` w ulubionych
    mechanikach samo odpowiada na „Dice pools?” w gałęzi Warhammera, więc to pytanie w ogóle nie pada.
    Takich reguł `Infer:` jest 11 (Medieval Fantasy, Supers, Near Present). Przy sprzecznym profilu
-   (np. `d20` i `dice_pool` naraz przy pytaniu o DC) reguła nie zgaduje i pytanie pada normalnie. Jak wybierzesz tylko jeden gatunek, pytanie `genre` też jest pomijane.
+   (np. `d20` i `dice_pool` naraz przy pytaniu o DC) reguła nie zgaduje i pytanie pada normalnie.
+   Jak wybierzesz tylko jeden gatunek, pytanie `genre` też jest pomijane.
    Poza tym dialog nie jest jedną sekwencją: do kilku liści prowadzą różne ścieżki (`or` w regułach
    `Recommend:`), pytanie `alt_supernatural_or_pulp` ma dwóch rodziców z różnych gałęzi,
    a odpowiedź „No, not really” w gałęzi „Genre shouldn't matter” cofa dialog do profilu.
@@ -137,10 +139,10 @@ Szczegóły kontraktu są w [docs/contract.md](docs/contract.md).
 
 Kilka miejsc na diagramie jest niedorysowanych albo ma błąd. Zrobiliśmy tak:
 
-- **A1, „Hybridize it moreso with D&D?”** (Medieval Fantasy, Low/High Magic). Na diagramie wychodzi
+- **„Hybridize it moreso with D&D?”** (Medieval Fantasy, Low/High Magic). Na diagramie wychodzi
   stąd tylko „No” → RuneQuest. Dopisaliśmy `yes` → Rolemaster (`fantasy.drl`, reguła
   `Recommend: rolemaster` z `or`).
-- **A2, „Dice Pools?”** (Warhammer). Opisana jest tylko krawędź „Yes” → WFRP 2E, druga nie ma podpisu.
+- **„Dice Pools?”** (Warhammer). Opisana jest tylko krawędź „Yes” → WFRP 2E, druga nie ma podpisu.
   Zostawiliśmy jak narysowane: nieopisana krawędź to `no` → WFRP 3E.
 - **„GURPS Trashuman Space”** (Far Future) to literówka, chodzi o *GURPS Transhuman Space*.
   W kodzie i tekstach jest `gurps_transhuman_space`.
@@ -150,13 +152,7 @@ Kilka miejsc na diagramie jest niedorysowanych albo ma błąd. Zrobiliśmy tak:
 
 ## Okładki
 
-Okładki są już w repo (`src/main/resources/images/covers/`), nic nie trzeba robić. Do pobrania
-ich od nowa z Wikipedii jest skrypt:
-
-```
-pip install Pillow
-python3 tools/covers/fetch_covers.py                    # tylko brakujące
-python3 tools/covers/fetch_covers.py --only gurps --force
-```
-
-Więcej w [tools/covers/README.md](tools/covers/README.md).
+Okładki są w `src/main/resources/images/covers/` i nazywają się tak jak ID systemu
+(`<system>.jpg`, np. `dnd_3e.jpg`). Gdy okładki brakuje, GUI pokazuje `_placeholder.png`.
+Większość pochodzi z Wikipedii. `fantasy_craft`, `icons` i `risus` nie mają tam obrazka,
+więc mają proste karty z tytułem, a `web_search` (rada z diagramu, nie system) ma ikonę lupy.
