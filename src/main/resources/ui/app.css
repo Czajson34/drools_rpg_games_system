@@ -1,0 +1,254 @@
+.root {
+    -fx-font-family: "Fira Sans";
+    -fx-font-size: 15px;
+    -fx-background-color: #F4F5F8;
+    -fx-text-fill: #1D222B;
+    -fx-focus-color: #1E7A70;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: #1E7A70;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* panel */
+
+.trail-panel {
+    -fx-background-color: #2A2F3A;
+    -fx-padding: 20 16 16 16;
+    -fx-spacing: 16;
+}
+
+.trail-title {
+    -fx-font-family: "Fira Sans Condensed SemiBold";
+    -fx-font-size: 18px;
+    -fx-text-fill: #EEF1F6;
+}
+
+.trail {
+    -fx-spacing: 14;
+    -fx-background-color: #2A2F3A;
+}
+
+.trail-entry {
+    -fx-spacing: 2;
+}
+
+.trail-question {
+    -fx-font-size: 13px;
+    -fx-text-fill: #AEB7C6;
+}
+
+.trail-answer {
+    -fx-font-family: "Fira Sans Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: #EEF1F6;
+}
+
+.language-switch {
+    -fx-spacing: 0;
+}
+
+.language-switch .toggle-button {
+    -fx-min-height: 44px;
+    -fx-background-color: #3A404D;
+    -fx-background-radius: 0;
+    -fx-text-fill: #EEF1F6;
+    -fx-font-family: "Fira Sans Medium";
+}
+
+.language-switch .toggle-button:hover {
+    -fx-background-color: #454C5B;
+}
+
+.language-switch .toggle-button:selected {
+    -fx-background-color: #3FB3A6;
+    -fx-text-fill: #10201E;
+}
+
+.language-switch .toggle-button:focused {
+    -fx-border-color: #EEF1F6;
+    -fx-border-width: 2;
+}
+
+.language-switch .toggle-button:first-child {
+    -fx-background-radius: 6 0 0 6;
+}
+
+.language-switch .toggle-button:last-child {
+    -fx-background-radius: 0 6 6 0;
+}
+
+/* screens */
+
+.screen {
+    -fx-padding: 32 40 24 40;
+    -fx-spacing: 14;
+}
+
+.question-text {
+    -fx-font-family: "Fira Sans Condensed SemiBold";
+    -fx-font-size: 30px;
+    -fx-text-fill: #1D222B;
+}
+
+.hint {
+    -fx-font-size: 15px;
+    -fx-text-fill: #4F5869;
+}
+
+.options {
+    -fx-spacing: 8;
+    -fx-padding: 4 2 4 2;
+}
+
+.option {
+    -fx-min-height: 44px;
+    -fx-padding: 10 14 10 14;
+    -fx-background-color: #C7CDD6, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: #1D222B;
+    -fx-cursor: hand;
+}
+
+.option:hover {
+    -fx-background-color: #8F98A8, white;
+}
+
+.option:selected {
+    -fx-background-color: #1E7A70, #E3F2EF;
+    -fx-background-insets: 0, 2;
+    -fx-font-family: "Fira Sans Medium";
+}
+
+.option:focused {
+    -fx-background-color: #1E7A70, #1E7A70, white;
+    -fx-background-insets: -2, 0, 2;
+}
+
+.option:selected:focused {
+    -fx-background-color: #1E7A70, #1E7A70, #E3F2EF;
+}
+
+.option .box,
+.option .radio {
+    -fx-background-color: #8F98A8, white;
+    -fx-background-insets: 0, 1.5;
+}
+
+.option:selected .box,
+.option:selected .radio {
+    -fx-background-color: #1E7A70, #1E7A70;
+}
+
+.option:selected .radio {
+    -fx-background-color: #1E7A70, white;
+    -fx-background-insets: 0, 5;
+}
+
+.option:selected .mark {
+    -fx-background-color: white;
+}
+
+.option .dot {
+    -fx-background-color: transparent;
+}
+
+.buttons {
+    -fx-spacing: 10;
+    -fx-padding: 12 0 0 0;
+}
+
+.button {
+    -fx-min-height: 44px;
+    -fx-padding: 0 20 0 20;
+    -fx-background-color: #C7CDD6, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: #1D222B;
+    -fx-font-family: "Fira Sans Medium";
+}
+
+.button:hover {
+    -fx-background-color: #8F98A8, #F9FAFB;
+}
+
+.button:focused {
+    -fx-background-color: #1E7A70, white;
+    -fx-background-insets: 0, 2;
+}
+
+.button.primary {
+    -fx-background-color: #1E7A70;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-font-family: "Fira Sans";
+    -fx-font-weight: bold;
+}
+
+.button.primary:hover {
+    -fx-background-color: #186359;
+}
+
+.button.primary:focused {
+    -fx-background-color: #10201E, #1E7A70;
+    -fx-background-insets: -2, 1;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* result */
+
+.results {
+    -fx-spacing: 24;
+    -fx-padding: 8 2 8 2;
+}
+
+.system {
+    -fx-spacing: 28;
+}
+
+.cover {
+    -fx-effect: dropshadow(gaussian, rgba(29, 34, 43, 0.35), 18, 0.1, 0, 6);
+}
+
+.system-text {
+    -fx-spacing: 10;
+}
+
+.system-name {
+    -fx-font-family: "Fira Sans Condensed SemiBold";
+    -fx-font-size: 32px;
+    -fx-text-fill: #1D222B;
+}
+
+.system-description {
+    -fx-font-size: 15px;
+    -fx-text-fill: #343B48;
+    -fx-line-spacing: 3px;
+}
+
+.trail-panel .scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.trail-panel .scroll-bar .thumb {
+    -fx-background-color: #4A5161;
+    -fx-background-radius: 4;
+}
+
+.trail-panel .scroll-bar .increment-button,
+.trail-panel .scroll-bar .decrement-button,
+.trail-panel .scroll-bar .increment-arrow,
+.trail-panel .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: "";
+    -fx-background-color: transparent;
+}
